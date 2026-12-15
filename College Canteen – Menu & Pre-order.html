@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>College Canteen – Menu & Pre-order</title>
+<meta name="claude:search" content="A college canteen menu website where students browse food by category, filter veg or non-veg, search dishes, add items to a cart and send a pre-order with a token number and pickup time on WhatsApp. Bright orange and green design, similar to a food ordering app for campus canteens.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8f0;--card:#fff;--text:#2b2118;--mute:#7b6b5d;--or:#f26a1b;--gr:#1e9e57;--line:#f0e2d2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15110d;--card:#201a14;--text:#f6ece0;--mute:#b5a493;--line:#3a2f24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15110d;--card:#201a14;--text:#f6ece0;--mute:#b5a493;--line:#3a2f24;color-scheme:dark}
+html{scroll-padding-top:150px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;padding-bottom:90px}
+.top{background:linear-gradient(120deg,#f26a1b,#e0451b);color:#fff;padding:18px 5vw 16px}
+.top .r{display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:clamp(20px,4vw,28px);margin-right:auto}
+.top p{margin:4px 0 0;opacity:.92;font-size:14px}
+#th{background:rgba(255,255,255,.2);border:0;border-radius:99px;padding:6px 11px;cursor:pointer;color:#fff}
+.open{display:inline-block;background:#fff;color:var(--gr);font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px;margin-top:8px}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 5vw;border-bottom:1px solid var(--line)}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit}
+input:focus,select:focus{outline:2px solid var(--or);outline-offset:1px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:6px 15px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.chip.v.on{background:var(--gr);border-color:var(--gr)}
+main{padding:10px 5vw;max-width:1100px;margin:auto}
+h2{font-size:19px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.it .e{font-size:36px;flex:none}.it .b{flex:1;min-width:0}
+.it h3{margin:0;font-size:15px;display:flex;align-items:center;gap:6px}
+.it p{margin:2px 0 6px;color:var(--mute);font-size:12px}
+.pr{font-weight:700;color:var(--or)}
+.dot{width:11px;height:11px;border:1.5px solid var(--gr);border-radius:2px;position:relative;flex:none}
+.dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--gr)}
+.dot.n{border-color:#d12b2b}.dot.n::after{background:#d12b2b}
+.add{background:none;border:1.5px solid var(--or);color:var(--or);border-radius:10px;padding:5px 18px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.qty{display:inline-flex;align-items:center;background:var(--or);color:#fff;border-radius:10px}
+.qty button{background:none;border:0;color:#fff;font-size:18px;width:30px;height:30px;cursor:pointer}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+#cartbar{position:fixed;left:0;right:0;bottom:0;padding:10px 5vw calc(10px + env(safe-area-inset-bottom,0px));z-index:8;display:none}
+#cartbar button{width:100%;max-width:700px;margin:auto;display:flex;justify-content:space-between;background:var(--gr);color:#fff;border:0;border-radius:14px;padding:14px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+#ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 10px}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:17px;padding:12px 0}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.f .w{grid-column:1/-1}
+label{font-size:12px;color:var(--mute);font-weight:600;display:block;margin-bottom:3px}
+.go{width:100%;background:var(--or);color:#fff;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;cursor:pointer}
+.x{float:right;background:none;border:0;font-size:22px;color:var(--mute);cursor:pointer}
+.tok{text-align:center;padding:10px 0}.tok b{display:block;font-size:44px;color:var(--or)}
+</style>
+</head>
+<body>
+<div class="top"><div class="r"><h1>🍽️ College Canteen</h1><button id="th" aria-label="Toggle theme">🌓</button></div>
+<p>Skip the queue. Pick your food, pre-order, collect with your token.</p><span class="open" id="open"></span></div>
+<div class="sticky"><input id="s" type="search" placeholder="Search dishes…" aria-label="Search dishes">
+<div class="chips" id="chips"></div></div>
+<main id="m"></main>
+<div id="cartbar"><button id="cb"><span id="cn"></span><span id="ct"></span></button></div>
+<div id="ov"><div class="sheet" id="sh"></div></div>
+
+<script>
+const WA='910000000000'; // replace with the canteen’s WhatsApp number
+const MENU=[
+['Breakfast','🌅',[['🍚','Idli (3 pcs)','With sambar & chutney',25,1],['🍩','Medu Vada (2 pcs)','Crispy & hot',25,1],['🥘','Pongal','Ghee pongal with sambar',35,1],['🫓','Poori Masala (2 pcs)','Soft poori, potato masala',40,1],['🥞','Masala Dosa','Crisp dosa, potato filling',45,1]]],
+['Lunch','🍛',[['🍛','Full Meals','Rice, sambar, rasam, 2 veg, curd, pickle',70,1],['🍚','Veg Biryani','With onion raita',60,1],['🍋','Lemon Rice','Tangy and light',40,1],['🥣','Curd Rice','Cooling & filling',40,1],['🍗','Chicken Biryani','With raita & egg',100,0],['🍳','Egg Fried Rice','Wok-tossed, spicy',70,0]]],
+['Snacks','🥟',[['🥟','Samosa (2 pcs)','Crispy potato samosa',20,1],['🥐','Veg Puff','Fresh baked',20,1],['🧆','Bonda (2 pcs)','Hot with chutney',20,1],['🥪','Veg Sandwich','Grilled with chutney',40,1],['🍟','French Fries','Peri-peri masala',50,1],['🍗','Chicken Cutlet','Crumb-fried (2 pcs)',50,0]]],
+['Drinks','☕',[['☕','Tea','Hot masala chai',10,1],['☕','Filter Coffee','Strong & frothy',15,1],['🍋','Lemon Juice','Fresh, sweet or salt',20,1],['🥛','Buttermilk','Spiced and chilled',15,1],['🧋','Cold Coffee','Thick and creamy',40,1]]]];
+const ITEMS=[];MENU.forEach(([c,,l])=>l.forEach(([e,n,d,p,v])=>ITEMS.push({id:ITEMS.length,c,e,n,d,p,v})));
+const cart={};let cat='All',diet='all',q='';
+const $=s=>document.querySelector(s);
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+// chips
+function chips(){const w=$('#chips');w.replaceChildren();
+ [['All','All'],...MENU.map(m=>[m[0],m[1]+' '+m[0]])].forEach(([k,l])=>{const b=mk('button','chip'+(cat===k?' on':''),l);b.onclick=()=>{cat=k;chips();render()};w.append(b)});
+ [['veg','🟢 Veg'],['non','🔴 Non-veg']].forEach(([k,l])=>{const b=mk('button','chip v'+(diet===k?' on':''),l);b.onclick=()=>{diet=diet===k?'all':k;chips();render()};w.append(b)})}
+function render(){const m=$('#m');m.replaceChildren();let any=false;
+ MENU.forEach(([c,ic])=>{if(cat!=='All'&&cat!==c)return;
+  const l=ITEMS.filter(i=>i.c===c&&(diet==='all'||(diet==='veg')===!!i.v)&&(i.n+' '+i.d).toLowerCase().includes(q));
+  if(!l.length)return;any=true;m.append(mk('h2','',ic+' '+c));const g=mk('div','grid');
+  l.forEach(i=>{const d=mk('div','it');d.append(mk('div','e',i.e));const b=mk('div','b');
+   const h=mk('h3');h.append(mk('span','dot'+(i.v?'':' n')),i.n);b.append(h,mk('p','',i.d));
+   const r=mk('div');r.style.cssText='display:flex;justify-content:space-between;align-items:center';r.append(mk('span','pr','₹'+i.p),ctl(i));b.append(r);d.append(b);g.append(d)});
+  m.append(g)});
+ if(!any)m.append(mk('div','empty','No dishes found. Try another search.'))}
+function ctl(i){const n=cart[i.id]||0;if(!n){const b=mk('button','add','ADD');b.onclick=()=>chg(i.id,1);return b}
+ const w=mk('div','qty'),a=mk('button','','−'),c=mk('span','',n),p=mk('button','','+');a.onclick=()=>chg(i.id,-1);p.onclick=()=>chg(i.id,1);w.append(a,c,p);return w}
+function chg(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];render();bar();if($('#ov').classList.contains('on'))sheet()}
+const tot=()=>Object.entries(cart).reduce((s,[id,n])=>s+ITEMS[id].p*n,0),cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+function bar(){const n=cnt();$('#cartbar').style.display=n?'block':'none';$('#cn').textContent=n+(n>1?' items':' item');$('#ct').textContent='View Cart · ₹'+tot()}
+$('#cb').onclick=()=>{sheet();$('#ov').classList.add('on')};
+$('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').classList.remove('on')};
+function sheet(){const s=$('#sh');s.replaceChildren();
+ const x=mk('button','x','×');x.onclick=()=>$('#ov').classList.remove('on');s.append(x,mk('h2','','Your Order'));
+ if(!cnt()){s.append(mk('div','empty','Your cart is empty.'));return}
+ Object.keys(cart).forEach(id=>{const i=ITEMS[id],l=mk('div','ln'),a=mk('span','',i.n+' × '+cart[id]);l.append(a,ctl(i),mk('b','','₹'+i.p*cart[id]));s.append(l)});
+ const t=mk('div','tot');t.append(mk('span','','Total'),mk('span','','₹'+tot()));s.append(t);
+ const f=mk('div','f');
+ f.innerHTML='<div><label for="nm">Name</label><input id="nm" maxlength="40"></div><div><label for="rl">Roll no. / Dept</label><input id="rl" maxlength="30"></div><div class="w"><label for="pk">Pickup time</label><select id="pk"></select></div>';
+ s.append(f);
+ const sel=$('#pk');const now=new Date();for(let k=1;k<=8;k++){const d=new Date(now.getTime()+k*15*60000);const o=document.createElement('option');o.textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});sel.append(o)}
+ const g=mk('button','go','Place Order & Send on WhatsApp');g.onclick=place;s.append(g)}
+function place(){const nm=$('#nm').value.trim(),rl=$('#rl').value.trim();
+ if(!nm||!rl){alert('Please enter your name and roll number.');return}
+ const token='T'+String(Math.floor(100+Math.random()*900)),pk=$('#pk').value;
+ const lines=Object.keys(cart).map(id=>`${ITEMS[id].n} x${cart[id]} = ₹${ITEMS[id].p*cart[id]}`).join('\n');
+ const msg=`Canteen order ${token}\nName: ${nm}\nRoll/Dept: ${rl}\nPickup: ${pk}\n\n${lines}\n\nTotal: ₹${tot()} (pay at counter)`;
+ window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank','noopener');
+ const s=$('#sh');s.replaceChildren();const w=mk('div','tok');w.append(mk('div','','Your token number'),mk('b','',token),mk('p','','Pickup at '+pk+'. Show this token and pay at the counter. Send the WhatsApp message to confirm your order.'));
+ const c=mk('button','go','Done');c.onclick=()=>{for(const k in cart)delete cart[k];$('#ov').classList.remove('on');render();bar()};s.append(w,c)}
+$('#s').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+$('#th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+const h=new Date().getHours();$('#open').textContent=(h>=8&&h<17)?'● Open now · 8 AM – 5 PM':'● Closed · Opens 8 AM';
+chips();render();bar();
+</script>
+</body>
+</html>
